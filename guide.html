@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>사용법 — VPD 운영 업무 보조</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<nav class="topnav" aria-label="주요 메뉴">
+  <div class="topnav-inner">
+    <a class="topnav-brand" href="index.html">VPD 운영 업무 보조 <small>build-2611-06 · 기획 이정우</small></a>
+    <ul class="topnav-links">
+      <li><a href="index.html">도구</a></li>
+      <li><a href="guide.html" class="active" aria-current="page">사용법</a></li>
+    </ul>
+  </div>
+</nav>
+<header class="hero"><div class="wrap">
+  <div class="eyebrow">사용법</div>
+  <h1>관리 엑셀 한 장으로 현황·요약·요청 메일까지</h1>
+  <p>지금 쓰고 있는 검증항목 관리 엑셀을 그대로 올리면 됩니다. 판정은 전부 이 브라우저 안에서 끝나고 파일은 어디로도 올라가지 않습니다.</p>
+</div></header>
+<main><div class="wrap">
+<div class="card">
+  <h2 style="margin-top:0">1. 엑셀 열</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>열</th><th>뜻</th><th>비슷하게 읽는 이름</th></tr></thead>
+    <tbody>
+      <tr><td>기종</td><td>프로젝트·모델</td><td>모델, 프로젝트</td></tr>
+      <tr><td>검증항목</td><td>가상검증 항목(액티비티)</td><td>항목, 액티비티</td></tr>
+      <tr><td>담당부서 · 담당자 · 이메일</td><td>요청 메일을 받을 사람</td><td>부서·팀, 담당·책임자, 메일</td></tr>
+      <tr><td>계획일</td><td>기한</td><td>기한, 목표일, 완료예정일</td></tr>
+      <tr><td>완료일</td><td>실제 완료일. 비우면 미완료</td><td>실적일</td></tr>
+      <tr><td>산출물 링크</td><td>SPDM 주소·공유 폴더 경로</td><td>산출물, 링크</td></tr>
+      <tr><td>상태</td><td>완료 · 진행중 · 보류 (비워도 됩니다)</td><td>진행상태</td></tr>
+      <tr><td>비고</td><td>이슈 메모. EIM 요약에 함께 나갑니다</td><td>메모, 이슈</td></tr>
+    </tbody>
+  </table></div>
+  <p class="sub" style="margin-top:10px">읽지 못한 날짜·빈 담당자·겹친 항목은 줄을 버리지 않고 「확인할 것」으로 알려 줍니다.</p>
+</div>
+<div class="card">
+  <h2 style="margin-top:0">2. 판정 규칙</h2>
+  <p>기준일과 임박 기준(기본 7일)을 정하면 항목마다 하나로 판정합니다.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>판정</th><th>조건</th><th>근거</th></tr></thead>
+    <tbody>
+      <tr><td><span class="st st-done">완료</span></td><td>완료일이 기준일 이전이거나 상태가 「완료·종결」. 계획일보다 늦게 끝났으면 「지연 완료」를 덧붙입니다.</td><td>문서</td></tr>
+      <tr><td><span class="st st-hold">보류</span></td><td>상태가 「보류·중단」. 지연으로 세지 않고 완료율에서도 뺍니다.</td><td>문서</td></tr>
+      <tr><td><span class="st st-nodate">기한 없음</span></td><td>계획일이 비었거나 읽지 못함</td><td>문서</td></tr>
+      <tr><td><span class="st st-late">지연</span></td><td>계획일이 기준일보다 앞섬 (진행중이어도 지연)</td><td>계산</td></tr>
+      <tr><td><span class="st st-soon">임박</span></td><td>계획일까지 0~n 일 (D-day 포함)</td><td>계산</td></tr>
+      <tr><td><span class="st st-progress">진행</span></td><td>기한 여유, 상태가 「진행중·착수·검토중」</td><td>계산</td></tr>
+      <tr><td><span class="st st-notstarted">미착수</span></td><td>기한 여유, 시작 표시 없음</td><td>계산</td></tr>
+    </tbody>
+  </table></div>
+  <p style="margin-top:12px">완료일이 기준일보다 뒤에 적혀 있으면 그 기준일에는 아직 완료가 아닙니다.
+  기준일을 지난 회의 날짜로 바꾸면 그때의 현황을 다시 볼 수 있습니다.</p>
+  <p><b>산출물 미등록</b>은 완료됐거나 기한이 지났는데 산출물 링크 칸이 빈 항목입니다.</p>
+</div>
+<div class="card">
+  <h2 style="margin-top:0">3. EIM 요약과 요청 메일</h2>
+  <p>EIM 요약은 지연일이 큰 순서로 상위 n건을 뽑고, 기종별 완료율과 임박 항목을 함께 적습니다. 「요약 복사」로 회의 자료에 붙여 넣으세요.</p>
+  <p>요청 메일은 대상(D-n 정확히 · n일 이내 · 지연 · 산출물 미등록 · 미완료 전부)을 고르면 담당자마다 한 통씩 만듭니다.
+  템플릿의 <code>{담당자}</code> <code>{기종}</code> <code>{항목}</code> <code>{기한}</code> 등이 바뀝니다.
+  한 사람에게 여러 항목이 있으면 <code>{항목}</code>은 「첫 항목 외 n건」, <code>{기한}</code>은 가장 이른 날, <code>{항목목록}</code>은 전체 목록입니다.</p>
+  <p>템플릿은 고쳐서 「템플릿 저장」을 누르면 이 브라우저에 남습니다. 모르는 변수(오타)는 초안에 그대로 남고 빨간 글씨로 알려 줍니다.</p>
+  <p>메일은 보내지 않습니다. 「본문 복사」나 「메일 프로그램으로 열기」(mailto)로 직접 보내세요. 본문이 길면 메일 프로그램에 다 들어가지 않을 수 있어 복사를 권합니다.</p>
+</div>
+<div class="card">
+  <h2 style="margin-top:0">4. 이번 판에서 하지 않는 것</h2>
+  <ul style="margin-left:20px">
+    <li>메일 자동 발송 — 초안 생성과 복사까지입니다.</li>
+    <li>SPDM 연동 — 관리 엑셀을 내려받아 올리는 방식입니다.</li>
+    <li>사내 메일 수집 — CC 로 오간 메일을 읽어 오지 않습니다.</li>
+  </ul>
+</div>
+</div></main>
+<footer><div class="wrap">생성형 AI 업무자동화 전문가과정 2차수 · 프로젝트 06 · 기획 이정우</div></footer>
+</body>
+</html>
