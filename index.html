@@ -3,16 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>VPD 운영 업무 보조 — 가상검증 진행 현황 · 요청 메일 초안</title>
-<meta name="description" content="가상검증 항목 관리 엑셀을 올리면 기종·담당자별 지연·임박·완료·미착수를 판정하고, EIM 회의 요약과 담당자별 요청 메일 초안을 만들어 줍니다. 파일은 브라우저 안에서만 처리합니다.">
+<title>VPD math &amp; load 데이터 관리 — 양식 · 프로젝트 · 팀별 입력 · 취합 · 배포</title>
+<meta name="description" content="검증용 math & load 데이터 양식을 올리면 기종 프로젝트마다 팀별 입력 항목을 만들고, 입력 현황을 보며, 팀별 입력 파일을 나눠 주고 되돌려 받아 병합합니다. 파일은 브라우저 안에서만 처리합니다.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="canonical" href="https://aebonlee.github.io/build-2611-06/">
 <meta name="robots" content="index,follow">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="생성형 AI 업무자동화 전문가과정 · 2차수">
 <meta property="og:url" content="https://aebonlee.github.io/build-2611-06/">
-<meta property="og:title" content="VPD 운영 업무 보조 — 생성형 AI 업무자동화 전문가과정 2차수">
-<meta property="og:description" content="검증항목 엑셀을 올리면 지연·임박 판정, EIM 요약, 담당자별 요청 메일 초안을 만듭니다.">
+<meta property="og:title" content="VPD math &amp; load 데이터 관리 — 생성형 AI 업무자동화 전문가과정 2차수">
+<meta property="og:description" content="양식을 올리면 기종 프로젝트마다 팀별 입력 항목을 만들고, 현황을 보며, 팀별 파일을 나눠 주고 되돌려 받아 병합합니다.">
 <meta property="og:image" content="https://aebonlee.github.io/build-2611-06/og-index.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -25,12 +25,10 @@
 
 <nav class="topnav" aria-label="주요 메뉴">
   <div class="topnav-inner">
-    <a class="topnav-brand" href="index.html">VPD 운영 업무 보조 <small>build-2611-06 · 기획 이정우</small></a>
+    <a class="topnav-brand" href="index.html">VPD math &amp; load 데이터 관리 <small>build-2611-06 · 기획 이정우</small></a>
     <ul class="topnav-links">
-      <li><a href="#s-data">데이터</a></li>
-      <li><a href="#s-status">진행 현황</a></li>
-      <li><a href="#s-eim">EIM 요약</a></li>
-      <li><a href="#s-mail">요청 메일</a></li>
+      <li><a href="index.html" class="active" aria-current="page">데이터 관리</a></li>
+      <li><a href="progress.html">진행 현황(v1.0)</a></li>
       <li><a href="guide.html">사용법</a></li>
       <li><a href="plan.html">기획서</a></li>
     </ul>
@@ -38,120 +36,114 @@
 </nav>
 
 <header class="hero"><div class="wrap">
-  <div class="eyebrow">생성형 AI 업무자동화 전문가과정 · 2차수 · 프로젝트 06</div>
-  <h1>VPD 운영 업무 보조</h1>
-  <p>가상검증 항목 관리 엑셀을 올리면 <b>기종·담당자별로 지연·임박·완료·미착수</b>를 판정합니다.
-     EIM 회의에 붙일 <b>지연 이슈 요약</b>과, 기한이 다가온 담당자에게 보낼 <b>요청 메일 초안</b>을 템플릿으로 만들어 줍니다.
-     메일은 보내지 않습니다. 초안을 복사하거나 메일 프로그램으로 열어 직접 보냅니다.</p>
+  <div class="eyebrow">생성형 AI 업무자동화 전문가과정 · 2차수 · 프로젝트 06 · v2.0</div>
+  <h1>VPD math &amp; load 데이터 관리</h1>
+  <p>검증 진행에 쓰는 <b>math &amp; load 데이터</b> 가운데 여러 팀이 함께 쓰는 값을 한 곳에서 관리합니다.
+     양식 엑셀을 올리면 기종 프로젝트마다 <b>팀별 입력 항목</b>이 만들어지고, 누가 무엇을 아직 안 넣었는지 보이며,
+     팀별 입력 파일을 나눠 주고 <b>되돌려 받아 병합</b>합니다. 자동 계산 칸은 양식의 수식을 그대로 따릅니다. 파일은 브라우저 안에서만 처리합니다.</p>
 </div></header>
 
 <main><div class="wrap">
 
-<section id="s-data" class="card">
-  <h2 style="margin-top:0">1. 검증항목 관리 엑셀을 올리세요</h2>
-  <p class="sub">시트 한 장, 한 줄에 검증항목 하나 — <code>기종</code> · <code>검증항목</code> · <code>담당부서</code> · <code>담당자</code> · <code>이메일</code> ·
-     <code>계획일</code> · <code>완료일</code> · <code>산출물 링크</code> · <code>상태</code> · <code>비고</code>.
-     양식을 내려받아 채우거나, 예제로 먼저 해 보세요.</p>
-  <label class="drop" id="drop">
-    <input type="file" id="file" accept=".xlsx,.xls,.csv">
-    <b>엑셀 파일을 끌어다 놓거나 눌러서 고르세요</b>
-    <span>파일은 서버로 올라가지 않습니다 · 브라우저 안에서만 판정합니다</span>
+<section id="s-template" class="card">
+  <h2 style="margin-top:0">1. 양식을 올리세요</h2>
+  <p class="sub">math &amp; load 데이터 양식 엑셀(프로젝트 생성 · Excalc2D · 필요 데이터 · 실린더 · NVH · Mass 시트)을 올립니다. 시트마다 <code>구분 · 팀 · 파트 · 담당자 · DATA · 단위</code> 머리글과 값 칸을 찾아 항목으로 만듭니다. 양식은 이 브라우저에만 남습니다.</p>
+  <label class="drop" id="t-drop">
+    <input type="file" id="t-file" accept=".xlsx,.xlsm,.xls">
+    <b>양식 엑셀을 끌어다 놓거나 눌러서 고르세요</b>
+    <span>파일은 서버로 올라가지 않습니다 · 브라우저 안에서만 읽습니다</span>
   </label>
   <div class="btnrow">
-    <button class="btn primary" id="btn-sample">예제로 해보기</button>
-    <button class="btn" id="btn-template">빈 양식 내려받기</button>
-    <button class="btn" id="btn-sample-xlsx">예제 엑셀 내려받기</button>
+    <button class="btn" id="btn-t-sample" type="button">예제 양식 넣기(가상)</button>
+    <button class="btn primary" id="btn-p-sample" type="button">예제 프로젝트로 해보기</button>
   </div>
-  <p class="sub" style="margin-top:10px">예제는 가짜 기종 3개(DX-300 등) × 검증항목 30여 개입니다. 예제 데이터는 실제 사내 데이터가 아닙니다.</p>
-  <div id="data-status"></div>
+  <div id="t-msg"></div>
+  <div id="t-summary"></div>
+</section>
+
+<section id="s-project" class="card">
+  <h2 style="margin-top:0">2. 프로젝트</h2>
+  <div id="p-list"></div>
+  <div id="p-form" hidden>
+    <h3 class="tb-h">새 프로젝트 만들기</h3>
+    <div class="fgrid">
+      <label>기종 타입<input type="text" id="p-type"></label>
+      <label>Grade(톤수)<input type="text" id="p-grade"></label>
+      <label>기종명 <small>필수</small><input type="text" id="p-name"></label>
+      <label>기종코드 <small>필수</small><input type="text" id="p-code"></label>
+    </div>
+    <details class="box"><summary>담당자 입력(팀 / 파트)</summary><div class="fgrid" id="p-owners"></div></details>
+    <div class="btnrow"><button class="btn primary" id="btn-p-create" type="button">프로젝트 만들기</button></div>
+  </div>
+  <div id="p-msg"></div>
+</section>
+
+<section id="s-input" class="card" hidden>
+  <h2 style="margin-top:0">3. 입력 — <span id="cur-title"></span></h2>
+  <div class="ctrl">
+    <label>작업자 이름 <input type="text" id="f-by" placeholder="값을 넣는 사람"></label>
+    <label>시트 <select id="f-sheet"></select></label>
+    <label>팀 <select id="f-team"></select></label>
+    <label>파트 <select id="f-part"></select></label>
+    <label>상태 <select id="f-status"></select></label>
+    <label>찾기 <input type="text" id="f-q" placeholder="DATA 이름"></label>
+    <span class="sub" id="items-count"></span>
+  </div>
+  <div id="i-msg"></div>
+  <div id="items"></div>
+  <p class="sub" style="margin-top:8px">값을 넣고 칸을 벗어나면 바로 저장됩니다. 자동 계산 칸은 양식의 수식대로 채워지며, 참조하는 값이 비어 있으면 「참조 값 대기」로 둡니다.</p>
 </section>
 
 <section id="s-status" class="card" hidden>
-  <h2 style="margin-top:0">2. 진행 현황</h2>
-  <div class="ctrl">
-    <label>기준일 <input type="date" id="ref"></label>
-    <label>임박 기준 <input type="number" id="soon" value="7" min="0" max="90" step="1" class="n3"> 일 이내</label>
-    <button class="btn sm" id="btn-today">오늘로</button>
-    <button class="btn green sm" id="btn-export">현황 엑셀 내보내기</button>
-  </div>
-  <div id="totals"></div>
-  <p class="sub">판정 칸의 <span class="tag doc">문서</span>는 상태·완료일 열에 적힌 값으로 정한 것이고,
-     <span class="tag calc">계산</span>은 계획일과 기준일을 비교해 이 도구가 계산한 것입니다.</p>
-  <div class="grid2">
-    <div><h3>기종별</h3><div class="tablewrap" id="by-model"></div></div>
-    <div><h3>담당자별</h3><div class="tablewrap" id="by-owner"></div></div>
-  </div>
-  <h3>검증항목</h3>
-  <div class="ctrl">
-    <label>기종 <select id="f-model"></select></label>
-    <label>담당자 <select id="f-owner"></select></label>
-    <label>판정 <select id="f-state"></select></label>
-    <label class="chk"><input type="checkbox" id="f-nolink"> 산출물 미등록만</label>
-    <span class="sub" id="f-count"></span>
-  </div>
-  <div class="tablewrap" id="items"></div>
+  <h2 style="margin-top:0">4. 입력 현황</h2>
+  <div class="ctrl"><label>묶는 기준 <select id="st-by"><option value="team">팀</option><option value="sheet">시트</option><option value="part">파트</option><option value="owner">담당자</option></select></label></div>
+  <div id="st-table"></div>
+  <h3 class="tb-h">미입력 목록(팀별 독촉용)</h3>
+  <textarea id="st-missing" rows="8" readonly></textarea>
+  <div class="btnrow"><button class="btn" id="btn-missing-copy" type="button">미입력 목록 복사</button><button class="btn green" id="btn-confirm" type="button">최종 확정</button></div>
+  <div id="st-msg"></div>
+  <h3 class="tb-h">변경 이력</h3>
+  <div id="hist"></div>
 </section>
 
-<section id="s-eim" class="card" hidden>
-  <h2 style="margin-top:0">3. EIM 회의 공유용 요약</h2>
-  <p class="sub">지연일이 큰 순서로 주요 이슈를 뽑습니다. 그대로 복사해 회의 자료나 메일 본문에 붙여 넣으세요.</p>
+<section id="s-share" class="card" hidden>
+  <h2 style="margin-top:0">5. 배포 · 취합</h2>
+  <p class="sub">팀마다 자기 몫만 든 입력 파일을 내려받아 보내고, 채워 돌아온 파일을 여기에 올려 병합합니다. 같은 칸에 값이 둘 다 있으면 나중에 고친 쪽을 쓰고, 내 값을 지킨 칸은 보고서로 보입니다.</p>
   <div class="ctrl">
-    <label>지연 이슈 상위 <input type="number" id="eim-top" value="10" min="1" max="50" class="n3"> 건</label>
-    <button class="btn sm" id="btn-eim-copy">요약 복사</button>
-    <span class="sub" id="eim-msg" aria-live="polite"></span>
+    <label>팀 <select id="sh-team"></select></label>
+    <button class="btn primary" id="btn-team-xlsx" type="button">팀 입력 파일 내려받기(엑셀)</button>
+    <button class="btn" id="btn-team-json" type="button">JSON 으로</button>
   </div>
-  <textarea id="eim-text" class="out" rows="16" readonly></textarea>
+  <div class="ctrl">
+    <label class="btn">되돌려 받은 파일 병합(엑셀 · JSON)<input type="file" id="sh-file" accept=".xlsx,.xls,.json" style="display:none"></label>
+    <button class="btn green" id="btn-all-xlsx" type="button">취합본 엑셀(양식 모양 + 현황 + 이력)</button>
+  </div>
+  <div class="ctrl">
+    <button class="btn" id="btn-backup" type="button">프로젝트 전체 백업(JSON)</button>
+    <label class="btn">백업 불러오기<input type="file" id="bk-file" accept=".json" style="display:none"></label>
+  </div>
+  <div id="sh-msg"></div>
 </section>
 
-<section id="s-mail" class="card" hidden>
-  <h2 style="margin-top:0">4. 담당자별 요청 메일 초안</h2>
-  <p class="sub">대상을 고르면 담당자마다 메일 한 통씩 초안을 만듭니다. 메일을 자동으로 보내지는 않습니다.</p>
-  <div class="form">
-    <label>대상
-      <select id="m-mode">
-        <option value="dn">기한이 정확히 D-n 인 항목</option>
-        <option value="within">기한이 n일 이내인 항목</option>
-        <option value="late">지연 항목</option>
-        <option value="nolink">산출물 미등록 항목</option>
-        <option value="open">미완료 전부</option>
-      </select></label>
-    <label class="f-n">n (일) <input type="number" id="m-n" value="7" min="0" max="90"></label>
-    <label>템플릿 <select id="m-tpl"></select></label>
-    <label class="wide">참조(CC) <input type="text" id="m-cc" placeholder="예: vpd-team@example.com, leader@example.com"></label>
-    <label class="wide">제목 <input type="text" id="m-subject"></label>
-    <label class="wide">본문 <textarea id="m-body" rows="9"></textarea></label>
-  </div>
-  <div class="vars" id="m-vars"></div>
-  <div class="btnrow">
-    <button class="btn primary" id="btn-drafts">초안 만들기</button>
-    <button class="btn" id="btn-tpl-save">템플릿 저장</button>
-    <button class="btn" id="btn-tpl-reset">기본값으로</button>
-    <span class="sub" id="tpl-msg" aria-live="polite"></span>
-  </div>
-  <div id="m-target"></div>
-  <div id="drafts"></div>
-
-  <details class="ai" id="ai-box">
-    <summary>AI 로 문장 다듬기 (선택)</summary>
-    <p class="sub">키가 없어도 초안은 규칙대로 만들어집니다. AI 는 문장을 다듬는 보조입니다.
-       키는 이 브라우저에만 저장되고, 다듬기를 누를 때 그 초안 한 통만 선택한 제공자에게 보냅니다.</p>
-    <div class="form">
-      <label>제공자 <select id="ai-provider"><option value="openai">OpenAI (gpt-4o-mini)</option><option value="anthropic">Anthropic (claude-haiku-5-5)</option></select></label>
-      <label class="wide">API 키 <input type="password" id="ai-key" autocomplete="off" placeholder="키는 이 브라우저에만 저장됩니다"></label>
-    </div>
-    <div class="btnrow"><button class="btn" id="ai-save">키 저장</button><button class="btn" id="ai-clear">키 지우기</button><span class="sub" id="ai-msg"></span></div>
-  </details>
+<section class="card">
+  <h2 style="margin-top:0">이번 판에서 하지 않는 것</h2>
+  <ul class="ul">
+    <li><b>서버 DB</b> — 데이터는 이 브라우저와 내려받은 파일에만 있습니다. 여러 사람이 동시에 고치는 공용 DB 는 사내 서버가 할 일이며, 이 도구는 그 전 단계(양식 → 항목 → 팀별 배포 → 병합)를 맡습니다.</li>
+    <li><b>양식 수정</b> — 항목을 더하거나 빼는 것은 양식 엑셀에서 하고 다시 올립니다(기존 프로젝트는 그대로, 새 프로젝트부터 적용).</li>
+    <li><b>복잡한 수식</b> — 사칙연산 · 셀 참조 · IF 만 따라갑니다. 그 밖의 수식은 「수식 미지원」으로 표시하고 직접 넣습니다.</li>
+    <li>단위 환산 · 값의 공학적 타당성 검사 — 숫자인지만 봅니다.</li>
+  </ul>
 </section>
 
 </div></main>
 
 <footer><div class="wrap">
   생성형 AI 업무자동화 전문가과정 2차수 · 프로젝트 06 · 기획 이정우 ·
-  예제 데이터는 실제 사내 데이터가 아닙니다.
+  예제 양식과 예제 프로젝트는 가상이며 실제 사내 데이터가 아닙니다.
 </div></footer>
 
 <script src="lib/xlsx.full.min.js"></script>
-<script src="js/vpd.js"></script>
-<script src="js/app.js"></script>
+<script src="js/vpdm.js"></script>
+<script src="js/app2.js"></script>
 </body>
 </html>

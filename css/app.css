@@ -50,3 +50,24 @@ textarea.out{width:100%; font-family:ui-monospace,SFMono-Regular,Menlo,monospace
 .ai{margin-top:20px; border-top:1px solid var(--line); padding-top:14px;}
 .ai summary{cursor:pointer; font-weight:700;}
 .warn ul{margin:6px 0 0 18px;}
+
+/* (v2.0) 데이터 관리 */
+.tb-h{margin:18px 0 8px; font-size:15px;}
+.fgrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr)); gap:10px 12px; margin:8px 0;}
+.fgrid label{display:flex; flex-direction:column; gap:4px; font-size:13px; color:var(--sub); min-width:0;}
+.fgrid label small{color:var(--danger); font-weight:700;}
+.fgrid input{font:inherit; font-size:14px; padding:6px 8px; border:1px solid var(--line); border-radius:7px; background:#fff; max-width:100%;}
+.box{border:1px solid var(--line); border-radius:10px; padding:10px 14px; margin:10px 0; background:#fbfcfd;}
+.box summary{cursor:pointer; font-weight:700; font-size:14.5px;}
+.tag.ok-t{background:#d6ecdf; color:#08422a;} .tag.bad-t{background:#f4b9ad; color:#7a1a0c;}
+small.req{color:var(--danger); font-weight:700;}
+td.wrapcell{white-space:normal; min-width:120px; max-width:280px;}
+table.items input.val{font:inherit; font-size:13.5px; padding:4px 6px; border:1px solid var(--line); border-radius:6px; width:7.5em; max-width:100%;}
+table.items td.auto{background:#f4f7fa;}
+tr.st-done td:first-child{border-left:3px solid var(--ok);} tr.st-empty td:first-child{border-left:3px solid #f4b9ad;} tr.st-partial td:first-child{border-left:3px solid #fbe7b5;}
+tr.sum td{font-weight:750; background:#f4f7fa;}
+tr.pick.on td{background:#e3f0f8; font-weight:650;}
+textarea{font:inherit; font-size:14px; padding:8px 10px; border:1px solid var(--line); border-radius:7px; width:100%; line-height:1.6; resize:vertical; background:#fff;}
+.x{border:0; background:none; color:var(--danger); cursor:pointer; font-size:12.5px; text-decoration:underline;}
+.ctrl label.btn{cursor:pointer;}
+@media (max-width:640px){ table.items input.val{width:5.5em;} }

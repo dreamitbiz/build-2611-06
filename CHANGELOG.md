@@ -1,6 +1,14 @@
-# CHANGELOG — build-2611-06 VPD 운영 업무 보조
+# CHANGELOG — build-2611-06 VPD math & load 데이터 관리
 
 버전마다 기획서 워드 판을 `docs/기획서/` 에 남긴다(옛 판을 지우지 않는다).
+
+## v2.0 — 2026-11-04
+
+- 기획자 요청(2026-11-03 패들릿 「Vpd math load 데이터 관리툴」)으로 주제 교체 — math & load 데이터 관리(양식 → 프로젝트 → 팀별 입력 · 현황 · 배포 · 병합 · 취합본)
+- 엔진 js/vpdm.js(새) · 화면 index.html · js/app2.js(새) · v1.0 도구는 progress.html 로 이동(그대로)
+- 테스트 판정 71→142 · 화면 23→50
+
+기획서: `docs/기획서/build-2611-06_이정우_VPDmath&load데이터관리_기획서_v2.0.docx`
 
 ## v1.0 — 2026-11-02
 

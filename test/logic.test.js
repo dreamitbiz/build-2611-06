@@ -128,5 +128,76 @@ var xr = V.exportRows(js);
 eq(xr.length, js.length + 1, '현황 시트 = 머리줄 + 항목');
 ok(xr.slice(1).every(function (r) { return /^(문서|계산): /.test(r[10]); }), '모든 줄에 판정 근거(문서/계산) 표기');
 
+
+/* ===================== v2.0 math & load 데이터 관리 ===================== */
+var v10 = passed + failed;
+var M = require('../js/vpdm.js');
+function has(t, sub, label) { ok(String(t).indexOf(sub) >= 0, label, '「' + sub + '」 없음: ' + String(t).slice(0, 160)); }
+function byData(P, sheet, data) { return P.items.filter(function (i) { return i.sheet === sheet && i.data === data; })[0]; }
+// 열 역할 · 열 글자
+eq(M.roleOf('DATA'), 'data', 'DATA 역할'); eq(M.roleOf('필요 Data'), 'data', '필요 Data'); eq(M.roleOf('단위'), 'unit', '단위'); eq(M.roleOf('구분1'), 'cat1', '구분1'); eq(M.roleOf('Tube ID'), null, '값 칸은 역할 없음');
+eq([M.colLetter(8), M.colIndex('I'), M.colLetter(27)], ['I', 8, 'AB'], '열 글자 ↔ 번호');
+// 양식 읽기(예제 양식)
+var T = M.sampleTemplate();
+eq(T.issues, [], '예제 양식 경고 없음'); eq(T.counts, { sheets: 7, blocks: 9, items: 26, auto: 5, roster: 10 }, '시트 7 · 표 9 · 항목 26 · 자동 5 · 팀 10');
+eq(T.fields.map(function (f) { return f.label; }), ['기종 타입', 'Grade(톤수)', '기종명', '기종코드'], '프로젝트 생성 칸 4'); eq(T.fields[0].hint, '굴착기, 휠로더', '# 안내는 힌트'); eq(T.roster[0], { team: 'VPD기획팀', part: 'VPM', hint: '홍길동' }, '담당자 표');
+var nvh = T.sheets.filter(function (s) { return s.name === 'Input(NVH)'; })[0].blocks[0];
+eq(nvh.cols.map(function (c) { return [c.label, c.letter, c.by]; }), [['값', 'I', '담당자']], '값 칸 · 열 글자 · 입력 주체'); eq(nvh.items[4].formulas['값'], '=I4/60*I6/2', '수식 셀은 수식으로'); eq(nvh.items[4].row, 7, '엑셀 줄 번호');
+var ex = T.sheets[0].blocks[0]; eq(ex.cols.length, 6, 'Excalc2D 값 칸 6'); eq(ex.items[0].hints.bucket, '6.5', '예시 값은 힌트'); eq(ex.items[0].hints.excalc2dno, '4201', '# 힌트');
+var mass = T.sheets.filter(function (s) { return s.name === 'Mass'; })[0]; eq(mass.blocks.length, 2, 'Mass 표 2개'); ok(/Main Frame 해석/.test(mass.blocks[0].notes), '참고 사항은 표 메모'); eq(mass.blocks[1].items.map(function (i) { return i.data; }), ['Air Cleaner Assy', 'Surge Tank Assy (Wet)'], 'Support 표 항목');
+eq(T.sheets.filter(function (s) { return s.name === 'Mass(추가 데이터)'; })[0].blocks[0].items[0].data, 'Fuel · Mass', 'DATA1 · DATA2');
+var ref = T.sheets.filter(function (s) { return s.name === 'Mass(Back up)'; })[0]; eq(ref.blocks[0].reference, true, '값 칸 없는 표는 참고 표'); eq(ref.blocks[0].items[0].required, true, '필수 값 O');
+eq(M.parseTemplate([{ name: '메모', aoa: [['안녕'], ['세상']] }], 'x').issues.length, 2, '표 없는 양식은 알린다');
+// 프로젝트
+eq(M.createProject(T, { code: '', name: '' }, {}, '2026-11-04 09:00', []).errors, ['기종코드를 적어 주세요.', '기종명을 적어 주세요.'], '필수 칸');
+var P = M.createProject(T, { code: 'EX-1', name: '가상', type: '굴착기', grade: '12t' }, { 'PTI/동력': '김동력', '유압/': '박유압' }, '2026-11-04 09:00', []).project;
+eq(M.createProject(T, { code: 'ex-1', name: '다른' }, {}, '', [P]).errors, ['이미 있는 기종코드입니다: ex-1'], '같은 코드 거름');
+eq(P.items.length, 31, '항목 26 + 자동 5(참고 표 제외)'); eq(byData(P, 'Input(NVH)', 'Low idle').owner, '김동력', '팀/파트 담당자 배정'); eq(P.items.filter(function (i) { return i.team === '유압'; })[0].owner, '박유압', '파트 없는 팀 담당자');
+eq([M.status(P.items[0]), M.progress(P, 'team').total.total, M.progress(P, 'team').total.auto], ['empty', 26, 5], '처음엔 전부 미입력');
+// 값 넣기 · 자동 계산
+var low = byData(P, 'Input(NVH)', 'Low idle'), hi = byData(P, 'Input(NVH)', 'High idle'), cyl = byData(P, 'Input(NVH)', 'Cylinder #'), f1 = byData(P, 'Input(NVH)', 'Low Idle freq. (firing)'), f2 = byData(P, 'Input(NVH)', 'High Idle freq. (firing)'), up = byData(P, 'Input(NVH)', 'Upper limit target (1.2)');
+var r = M.setValue(P, low.id, '값', '900', '김동력', '2026-11-04 10:00'); ok(r.changed && !r.warn, '값 넣기'); var Q = r.project;
+eq(byData(P, 'Input(NVH)', 'Low idle').values, { '값': '' }, '원본 프로젝트는 그대로'); eq([Q.history[0].to, byData(Q, 'Input(NVH)', 'Low idle').updatedBy], ['900', '김동력'], '이력 · 작업자');
+eq(M.setValue(Q, low.id, '값', '900', '김동력').changed, false, '같은 값은 바꾸지 않는다');
+ok(/숫자가 아닙니다/.test(M.setValue(Q, low.id, '값', '많이', '김동력').warn), '단위 있는 칸에 글자면 경고');
+ok(/자동 계산/.test(M.setValue(Q, f1.id, '값', '1', '김동력').error), '자동 칸은 직접 못 넣는다');
+eq([byData(Q, 'Input(NVH)', 'Low Idle freq. (firing)').values['값'], byData(Q, 'Input(NVH)', 'Low Idle freq. (firing)').autoNote['값']], ['', '참조 값 대기'], '참조 값 비면 자동 칸은 빈칸 + 대기');
+Q = M.setValue(Q, cyl.id, '값', '4', '김동력', '2026-11-04 10:01').project; Q = M.setValue(Q, hi.id, '값', '2200', '김동력', '2026-11-04 10:02').project;
+eq([byData(Q, 'Input(NVH)', 'Low Idle freq. (firing)').values['값'], byData(Q, 'Input(NVH)', 'High Idle freq. (firing)').values['값'], byData(Q, 'Input(NVH)', 'Upper limit target (1.2)').values['값']], ['30', '73.333333', '88'], '900 rpm × 4기통 ÷ 2 ÷ 60 = 30 Hz · 수식이 수식을 참조(×1.2)');
+eq(M.status(byData(Q, 'Input(NVH)', 'Low Idle freq. (firing)')), 'auto', '자동 상태');
+eq(M.evalFormula('=I4/60*I6/2', function (c, r) { return { 4: 900, 6: 4 }[r]; }).value, 30, '수식 평가');
+eq(M.evalFormula('=I13*I12*IF(I10="D",1,0.9)', function (c, r) { return { 13: 30, 12: 9, 10: 'D' }[r]; }).value, 270, 'IF 문자 비교(참)'); eq(M.evalFormula('=I13*I12*IF(I10="D",1,0.9)', function (c, r) { return { 13: 30, 12: 9, 10: 'C' }[r]; }).value, 243, 'IF 문자 비교(거짓)');
+eq(M.evalFormula('=SUM(I4:I6)', function () { return 1; }).error, '수식 미지원', '모르는 함수'); eq(M.evalFormula('=I4/I5', function (c, r) { return { 4: 1, 5: 0 }[r]; }).error, '0 으로 나눔', '0 나누기'); ok(M.evalFormula('=I4', function () { return undefined; }).waiting, '참조 없으면 대기');
+// 일부 입력 · 현황 · 미입력
+var eng = byData(Q, 'Mass', 'Engine Total'); Q = M.setValue(Q, eng.id, 'mass', '620', '김동력', '2026-11-04 10:03').project;
+eq(M.status(byData(Q, 'Mass', 'Engine Total')), 'partial', 'Mass 만 넣고 X·Y·Z 비면 일부');
+var pr = M.progress(Q, 'team'); eq([pr.total.done, pr.total.partial, pr.total.empty], [3, 1, 22], '완료 3 · 일부 1 · 미입력 22'); eq(pr.rows[pr.rows.length - 1].key, 'PTI', '입력률 높은 팀이 뒤');
+var ms = M.missing(Q, 'PTI'); ok(ms.every(function (m) { return m.team === 'PTI'; }) && ms.some(function (m) { return m.status === 'partial'; }), '팀별 미입력(일부 포함)'); eq(ms.filter(function (m) { return m.data === 'Engine Total'; })[0].emptyCols, ['x', 'y', 'z'], '빈 칸 이름');
+has(M.missingText(Q), '■ PTI', '독촉 글 팀 머리'); has(M.missingText(Q), '· 일부 입력', '독촉 글 일부 표시');
+eq([M.filterItems(Q, { sheet: 'Mass', status: 'partial' }).length, M.filterItems(Q, { q: 'engine' }).length], [1, 1], '거르기 · 찾기(대소문자 무시)');
+// 배포(팀별) · 되돌려 받아 병합
+var pk = M.teamPack(Q, 'PTI', '2026-11-04 11:00'); eq(pk.kind, 'vpd-team-pack', '배포 파일 종류');
+ok(pk.items.every(function (i) { var src = Q.items.filter(function (x) { return x.id === i.id; })[0]; return !Object.keys(i.values).some(function (k) { return M.isAuto(src, k); }); }), '배포 파일에 자동 칸 없음');
+var rows = M.teamRows(Q, 'PTI'); eq(rows[0].slice(0, 8), ['항목ID', '시트', '구분2', '팀', '파트', '담당자', 'DATA', '단위'], '팀 엑셀 머리글'); ok(rows[0].indexOf('Mass') >= 0 && rows[0].indexOf('값') >= 0, '값 칸 라벨');
+var back = rows.slice(1).map(function (r) { var o = {}; rows[0].forEach(function (h, i) { o[h] = r[i]; }); return o; });
+var engRow = back.filter(function (r) { return r.DATA === 'Engine Total'; })[0]; engRow.X = '1250'; engRow.Y = '-310'; engRow['수정시각'] = '2026-11-04 12:00'; engRow['수정자'] = '이프레임';
+var lowRow = back.filter(function (r) { return r.DATA === 'Low idle'; })[0]; lowRow['값'] = '950'; lowRow['수정시각'] = '2026-11-04 09:30'; lowRow['수정자'] = '옛값';
+back.filter(function (r) { return r.DATA === 'Name'; })[0]['값'] = 'D34';
+var pk2 = M.packFromRows(back.concat([{ '항목ID': 'NOPE', '값': '1' }]), Q); eq(pk2.unknown, 1, '모르는 항목ID');
+var mg = M.mergePack(Q, pk2, 'VPM', '2026-11-04 12:30');
+eq(mg.report.applied.map(function (a) { return a.col + '=' + a.to; }).sort(), ['x=1250', 'y=-310', '값=D34'], '빈 칸은 채운다(시각 없어도)');
+eq(mg.report.older.map(function (o) { return [o.col, o.ours, o.theirs]; }), [['값', '900', '950']], '더 오래된 값은 내 값을 지킨다'); ok(mg.report.same >= 1, '같은 값은 넘김');
+eq([byData(mg.project, 'Mass', 'Engine Total').updatedBy, mg.project.history[0].merged, M.status(byData(mg.project, 'Mass', 'Engine Total'))], ['이프레임', true, 'partial'], '병합 이력 · Z 비어 아직 일부');
+eq(M.mergePack(Q, { kind: 'x' }).error, '팀 배포 파일이 아닙니다.', '배포 파일 아님'); eq(M.mergePack(Q, { kind: 'vpd-team-pack', project: { code: 'OTHER' }, items: [] }).error, '다른 프로젝트의 파일입니다: OTHER', '다른 프로젝트');
+var mg2 = M.mergePack(Q, { kind: 'vpd-team-pack', project: { code: 'EX-1' }, items: [{ id: low.id, values: { '값': '910' }, updatedAt: '2026-11-04 13:00', updatedBy: '새값' }] }, 'VPM', '2026-11-04 13:05');
+eq([mg2.report.applied.length, byData(mg2.project, 'Input(NVH)', 'Low Idle freq. (firing)').values['값']], [1, '30.333333'], '받은 값이 더 새로우면 덮어쓰고 자동 계산 다시');
+// 확정 · 취합본
+var C = M.confirm(Q, '2026-11-04 14:00'); eq(C.confirmedAt, '2026-11-04 14:00', '최종 확정'); eq(M.setValue(C, low.id, '값', '901', '김동력', '2026-11-04 14:01').project.history[0].afterConfirm, true, '확정 뒤 변경 표시');
+var bk = M.exportBook(Q); eq(bk.map(function (b) { return b.name; }), ['프로젝트', 'Excalc2D', 'Input_필요 데이터', 'Input_실린더 정보', 'Input(NVH)', 'Mass', 'Mass(추가 데이터)', 'Mass(Back up)', '현황', '이력'], '취합본 시트');
+ok(bk[4].aoa.some(function (r) { return r[5] === 'Low Idle freq. (firing)' && r[7] === 30; }), '취합본에 자동 계산 값(숫자)'); eq(bk[5].aoa.filter(function (r) { return r[0] === '구분1'; }).length, 2, 'Mass 표 2개 머리글');
+// 예제 프로젝트
+var S = M.sampleProject('2026-11-04 09:00'); eq([S.code, M.progress(S, 'team').total.done, byData(S, 'Input(NVH)', '1st BPF @ max').values['값']], ['GS-EX120(가상)', 8, '270'], '예제: 코드 · 완료 8 · NVH 자동 계산(D → ×1)');
+
+console.log('v1.0 ' + v10 + ' · v2.0 ' + (passed + failed - v10) + '개 검사');
 console.log('\n규칙 통과 ' + passed + ' · 실패 ' + failed);
 process.exit(failed ? 1 : 0);
